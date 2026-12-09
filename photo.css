@@ -55,6 +55,10 @@
   outline-offset: 6px;
 }
 
+.photo-hero__open picture {
+  display: contents;
+}
+
 /* Whole frame, never cropped — letterboxed on the dark background */
 .photo-hero__img {
   width: 100%;
@@ -120,6 +124,14 @@
   left: auto;
 }
 
+.photo-description {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  font-weight: 300;
+  opacity: 0.75;
+  margin-top: -0.75rem;
+}
+
 /* Details list */
 .photo-details {
   list-style: none;
@@ -142,6 +154,51 @@
 .photo-details li span {
   opacity: 0.4;
   font-weight: 400;
+}
+
+.photo-details li b {
+  font-weight: inherit;
+  text-align: right;
+}
+
+/* ── Prev / next ── */
+.photo-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(188, 184, 173, 0.12);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.photo-nav[hidden] {
+  display: none;
+}
+
+.photo-nav__link {
+  opacity: 0.75;
+  transition: opacity 0.3s ease;
+}
+
+.photo-nav__link:hover,
+.photo-nav__link:focus-visible {
+  opacity: 1;
+}
+
+.photo-nav__count {
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unknown ?id= — keep the sidebar, hide what doesn't apply */
+.photo-page.is-missing .photo-hero__open,
+.photo-page.is-missing .photo-details,
+.photo-page.is-missing .like-btn,
+.photo-page.is-missing .comments-section {
+  display: none;
 }
 
 /* ── Like button ── */

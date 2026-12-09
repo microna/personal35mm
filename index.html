@@ -32,38 +32,54 @@
       </header>
 
       <section class="hero" data-textcolor="#bcb8ad" data-bgcolor="#032f35">
+        <!-- Full-bleed photo; the wrapper carries the parallax, the img the slow zoom-in -->
+        <div
+          class="hero__bg"
+          data-scroll
+          data-scroll-position="top"
+          data-scroll-speed="-4"
+        >
+          <img
+            src="images/hero-1600.jpg"
+            srcset="images/hero-800.jpg 800w, images/hero-1600.jpg 1600w, images/hero-2400.jpg 2400w"
+            sizes="100vw"
+            width="1600"
+            height="1060"
+            alt="Stone gargoyles with bat wings holding up a terracotta balcony in Kyiv"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+
         <div class="hero__inner">
+          <span class="year-badge">Est. 2020</span>
           <h1>
             <span
               data-scroll
               data-scroll-direction="horizontal"
               data-scroll-position="top"
               data-scroll-speed="-1"
-              >Stas</span
+              ><span class="hero-reveal">Stas</span></span
             >
             <span
               data-scroll
               data-scroll-direction="horizontal"
               data-scroll-position="top"
               data-scroll-speed="-2"
-              >Shokarev</span
+              ><span class="hero-reveal">Shokarev</span></span
             >
             <span
               data-scroll
               data-scroll-direction="horizontal"
               data-scroll-position="top"
               data-scroll-speed="-3"
-              >35mm showcase</span
+              ><span class="hero-reveal">35mm showcase</span></span
             >
           </h1>
-          <div class="hero-scroll-hint">
-            <span>Scroll</span>
-          </div>
-          <span class="year-badge">Est. 2020</span>
-          <div class="text-pin">
-            <p>
-              Vision through<br />Kyiv 2a + Jupiter 8 lens
-            </p>
+
+          <div class="hero__bar">
+            <p class="hero__tagline">Vision through<br />Kyiv 2a + Jupiter 8 lens</p>
+            <p class="hero__caption">Kyiv, 2024 · Kodak Gold 200</p>
             <a class="primary-button" href="gallery.html">See my work</a>
           </div>
         </div>

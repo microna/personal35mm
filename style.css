@@ -147,85 +147,105 @@ header {
 .nav-list a:hover { opacity: 1; }
 .nav-list a:hover::after { width: 100%; }
 
-/* ── Hero ── */
+/* ── Hero: full-bleed photo ── */
 .hero {
-  min-height: 100vh;
-  width: 100%;
   position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
   overflow: hidden;
+  isolation: isolate;
+}
+
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.hero__bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 35%;
+}
+
+/* Teal wash + darker top (nav) and bottom (name) so the type always reads */
+.hero__bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(3, 47, 53, 0.8) 0%, rgba(3, 47, 53, 0) 24%),
+    linear-gradient(to top, rgba(3, 47, 53, 0.97) 0%, rgba(3, 47, 53, 0.8) 32%, rgba(3, 47, 53, 0.1) 72%),
+    rgba(3, 47, 53, 0.28);
 }
 
 .hero__inner {
   position: relative;
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 120px var(--gutter) 0;
 }
 
-h1 {
+.hero h1 {
   font-family: var(--font-display);
   font-size: var(--fs-display);
   font-weight: 300;
   line-height: 0.9;
   letter-spacing: -0.01em;
-  position: absolute;
-  top: 15vh;
-  left: var(--gutter);
-  z-index: 4;
+  margin-bottom: clamp(1.75rem, 5vh, 3.5rem);
 }
 
-h1 span {
+.hero h1 > span {
   display: block;
 }
 
-h1 span:first-child {
+.hero h1 > span:first-child {
   font-weight: 900;
   letter-spacing: -0.03em;
 }
 
-h1 span:nth-child(2) {
+.hero h1 > span:nth-child(2) {
   font-weight: 300;
   letter-spacing: -0.02em;
 }
 
-h1 span:last-child {
+.hero h1 > span:last-child {
   font-weight: 400;
   font-size: 0.38em;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   margin-top: 0.6em;
-  opacity: var(--text-muted);
+  opacity: 0.75;
 }
 
-.hero-scroll-hint {
-  position: absolute;
-  bottom: 9vh;
-  left: var(--gutter);
+/* Bottom bar: tagline · photo caption · button */
+.hero__bar {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  opacity: var(--text-muted);
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1.5rem 0 clamp(1.5rem, 5vh, 2.75rem);
+  border-top: 1px solid rgba(188, 184, 173, 0.25);
 }
 
-.hero-scroll-hint span {
-  font-size: var(--fs-eyebrow);
-  letter-spacing: 0.22em;
+.hero__tagline,
+.hero__caption {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  line-height: 1.8;
   text-transform: uppercase;
-  writing-mode: vertical-rl;
+  opacity: 0.75;
 }
 
-.hero-scroll-hint::after {
-  content: '';
-  width: 1px;
-  height: 55px;
-  background: currentColor;
-  animation: scrollLine 1.8s var(--ease) infinite;
-}
-
-@keyframes scrollLine {
-  0%   { transform: scaleY(0); transform-origin: top; }
-  49%  { transform: scaleY(1); transform-origin: top; }
-  51%  { transform: scaleY(1); transform-origin: bottom; }
-  100% { transform: scaleY(0); transform-origin: bottom; }
+.hero__caption {
+  flex: 1;
+  text-align: center;
 }
 
 .year-badge {
@@ -235,26 +255,42 @@ h1 span:last-child {
   font-size: var(--fs-eyebrow);
   letter-spacing: var(--ls-eyebrow);
   text-transform: uppercase;
-  opacity: var(--text-muted);
+  opacity: 0.75;
   writing-mode: vertical-rl;
 }
 
-.text-pin {
-  position: absolute;
-  bottom: 8vh;
-  right: var(--gutter);
-  width: 200px;
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
+/* Load-in: photo settles from a slow zoom, the name rises line by line */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__bg img {
+    animation: heroZoom 2.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .hero-reveal {
+    display: inline-block;
+    animation: heroRise 1.1s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .hero h1 > span:nth-child(2) .hero-reveal { animation-delay: 0.32s; }
+  .hero h1 > span:nth-child(3) .hero-reveal { animation-delay: 0.44s; }
+
+  .hero__bar,
+  .year-badge {
+    animation: heroFade 1s 0.8s ease both;
+  }
 }
 
-.text-pin p {
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  line-height: 1.8;
-  opacity: var(--text-muted);
+@keyframes heroZoom {
+  from { opacity: 0; transform: scale(1.12); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes heroRise {
+  from { opacity: 0; translate: 0 0.4em; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+@keyframes heroFade {
+  from { opacity: 0; }
 }
 
 /* ── Button ── */
@@ -722,27 +758,26 @@ h1 span:last-child {
   }
 
   /* Hero */
-  h1 {
+  .hero h1 {
     line-height: 0.92;
-    top: 12vh;
+    margin-bottom: 1.5rem;
   }
 
-  .year-badge {
+  .hero__bg img {
+    object-position: 58% 50%;
+  }
+
+  .year-badge,
+  .hero__caption {
     display: none;
   }
 
-  .hero-scroll-hint {
-    bottom: 7vh;
+  .hero__bar {
+    gap: 1rem;
   }
 
-  .text-pin {
-    bottom: 7vh;
-    width: 160px;
-    gap: 1.2rem;
-  }
-
-  .text-pin p {
-    font-size: 0.65rem;
+  .hero__tagline {
+    font-size: 0.62rem;
   }
 
   /* Horizontal scroll → vertical gallery on mobile */

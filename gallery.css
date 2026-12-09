@@ -78,6 +78,10 @@
   overflow: hidden;
 }
 
+.grid-item__img-wrap picture {
+  display: contents;
+}
+
 .grid-item__img-wrap img {
   width: 100%;
   height: 100%;
@@ -126,6 +130,15 @@
   letter-spacing: 0.12em;
   color: #e8e2d9;
   opacity: 0.5;
+}
+
+.gallery-empty {
+  grid-column: 1 / -1;
+  padding: 4rem 8vw;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.6;
 }
 
 /* ── Tablet ── */

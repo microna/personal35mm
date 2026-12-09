@@ -2,6 +2,7 @@
 import * as THREE from "https://esm.sh/three@0.129.0";
 import { OrbitControls } from "https://esm.sh/three@0.129.0/examples/jsm/controls/OrbitControls";
 import { GLTFLoader } from "https://esm.sh/three@0.129.0/examples/jsm/loaders/GLTFLoader";
+import { RoomEnvironment } from "https://esm.sh/three@0.129.0/examples/jsm/environments/RoomEnvironment";
 
 //Create a Three.JS Scene
 const scene = new THREE.Scene();
@@ -92,8 +93,14 @@ renderer.physicallyCorrectLights = true;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 2.2;
+renderer.toneMappingExposure = 1.35;
 renderer.outputEncoding = THREE.sRGBEncoding;
+
+// Soft studio surroundings for the metal and chrome to reflect — this is what
+// makes the body read as natural daylight instead of dark, flat metal
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+pmrem.dispose();
 
 //Add the renderer to the DOM
 document.getElementById("container3D").appendChild(renderer.domElement);
@@ -128,8 +135,8 @@ function frameModel() {
 // Initial setup
 handleResize();
 
-// Key light — warm tungsten from upper-right, casts shadows
-const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.5);
+// Key light — soft daylight from upper-right, casts shadows
+const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.6);
 keyLight.position.set(4, 6, 4);
 keyLight.castShadow = true;
 keyLight.shadow.bias = -0.001;
@@ -143,18 +150,18 @@ keyLight.shadow.camera.top = 5;
 keyLight.shadow.camera.bottom = -5;
 scene.add(keyLight);
 
-// Fill light — cooler daylight from the left to soften shadows
-const fillLight = new THREE.DirectionalLight(0xd0e8ff, 1.2);
+// Fill light — neutral, from the left, lifts the shadow side
+const fillLight = new THREE.DirectionalLight(0xffffff, 0.8);
 fillLight.position.set(-4, 2, 2);
 scene.add(fillLight);
 
 // Rim light — from behind to outline the camera body and create depth
-const rimLight = new THREE.DirectionalLight(0xffffff, 1.2);
+const rimLight = new THREE.DirectionalLight(0xffffff, 0.9);
 rimLight.position.set(-2, 4, -5);
 scene.add(rimLight);
 
-// Hemisphere — warm sky above, cool shadow below for natural ambient
-const hemiLight = new THREE.HemisphereLight(0xffeedd, 0x334466, 0.7);
+// Hemisphere — bright sky above, soft neutral bounce from below
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x8a877e, 0.6);
 scene.add(hemiLight);
 
 //This adds controls to the camera, so we can rotate / zoom it with the mouse

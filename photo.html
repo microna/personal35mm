@@ -31,22 +31,23 @@
       <section class="photo-hero">
         <div class="photo-hero__image-wrap">
           <button type="button" class="photo-hero__open" id="openLightbox" aria-label="View photo full size">
-            <img
-              src="image-placeholder.jpg"
-              data-full="image-placeholder.jpg"
-              alt="Kyiv, 2024"
-              class="photo-hero__img"
-            />
+            <!-- filled from photos.json by photo.js -->
+            <picture>
+              <source type="image/webp" id="photoSource" sizes="(max-width: 900px) 100vw, calc(100vw - 340px)" />
+              <img class="photo-hero__img" id="photoImg" alt="" decoding="async" fetchpriority="high" />
+            </picture>
             <span class="photo-hero__hint" aria-hidden="true">View full size</span>
           </button>
         </div>
         <div class="photo-hero__meta">
           <span class="section-label">01 — Gallery</span>
-          <h1 class="photo-title">Kyiv, 2024</h1>
+          <h1 class="photo-title" id="photoTitle"></h1>
+          <!-- Optional: short description, set per photo in the CMS (hidden when empty) -->
+          <p class="photo-description" id="photoDescription" hidden></p>
           <ul class="photo-details">
-            <li><span>Camera</span>Kyiv 2a + Jupiter 8</li>
-            <li><span>Film</span>Kodak Gold 200</li>
-            <li><span>Location</span>Kyiv, Ukraine</li>
+            <li><span>Camera</span><b id="photoCamera"></b></li>
+            <li><span>Film</span><b id="photoFilm"></b></li>
+            <li><span>Location</span><b id="photoLocation"></b></li>
           </ul>
           <button class="like-btn" id="likeBtn" aria-label="Like this photo">
             <svg class="like-btn__icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -55,6 +56,11 @@
             </svg>
             <span class="like-btn__count" id="likeCount">0</span>
           </button>
+          <nav class="photo-nav" aria-label="More photos">
+            <a class="photo-nav__link" id="prevPhoto" rel="prev">← Prev</a>
+            <span class="photo-nav__count" id="photoCount"></span>
+            <a class="photo-nav__link" id="nextPhoto" rel="next">Next →</a>
+          </nav>
         </div>
       </section>
 
@@ -133,6 +139,7 @@
       });
     </script>
 
+    <script src="photos-data.js"></script>
     <script src="photo.js"></script>
   </body>
 </html>

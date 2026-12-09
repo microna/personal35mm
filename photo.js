@@ -1,7 +1,8 @@
-const PHOTO_ID = 'photo_kyiv_2024_01';
-const LIKES_KEY = `${PHOTO_ID}_likes`;
-const LIKED_KEY = `${PHOTO_ID}_liked`;
-const COMMENTS_KEY = `${PHOTO_ID}_comments`;
+// Storage keys are per photo; set once photos.json has loaded (see "Boot" below)
+let PHOTO_ID = null;
+let LIKES_KEY, LIKED_KEY, COMMENTS_KEY;
+let prevPhoto = null;
+let nextPhoto = null;
 
 const likeBtn = document.getElementById('likeBtn');
 const likeCount = document.getElementById('likeCount');
@@ -25,7 +26,7 @@ const stage = document.getElementById('lightboxStage');
 const lbImg = document.getElementById('lightboxImg');
 const zoomLabel = document.getElementById('lightboxZoom');
 const openBtn = document.getElementById('openLightbox');
-const heroImg = openBtn.querySelector('img');
+const heroImg = document.getElementById('photoImg');
 
 const MAX_SCALE = 2;  // up to 200% of the file's own pixels
 const view = { scale: 1, fit: 1, x: 0, y: 0 };
@@ -199,8 +200,9 @@ document.addEventListener('keydown', e => {
     case '+': case '=': zoomTo(view.scale * 1.5, undefined, undefined, true); break;
     case '-': case '_': zoomTo(view.scale / 1.5, undefined, undefined, true); break;
     case '0': fitToScreen(true); break;
-    case 'ArrowLeft':  if (!isZoomed()) return; view.x += PAN_STEP; render(true); break;
-    case 'ArrowRight': if (!isZoomed()) return; view.x -= PAN_STEP; render(true); break;
+    // Arrows pan while zoomed; at "fit" they step to the previous/next photo
+    case 'ArrowLeft':  if (!isZoomed()) { goToPhoto(prevPhoto, true); break; } view.x += PAN_STEP; render(true); break;
+    case 'ArrowRight': if (!isZoomed()) { goToPhoto(nextPhoto, true); break; } view.x -= PAN_STEP; render(true); break;
     case 'ArrowUp':    if (!isZoomed()) return; view.y += PAN_STEP; render(true); break;
     case 'ArrowDown':  if (!isZoomed()) return; view.y -= PAN_STEP; render(true); break;
     case 'Tab': {
@@ -224,9 +226,29 @@ window.addEventListener('resize', () => {
   render();
 });
 
+// ── Prev / next ────────────────────────────────────────
+// keepViewer: reopen the fullscreen viewer on the next page
+function goToPhoto(photo, keepViewer = false) {
+  if (!photo) return;
+  location.href = photoUrl(photo) + (keepViewer ? '&view=full' : '');
+}
+
+document.addEventListener('keydown', e => {
+  if (!lightbox.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (e.key === 'ArrowLeft') goToPhoto(prevPhoto);
+  if (e.key === 'ArrowRight') goToPhoto(nextPhoto);
+});
+
 // ── Likes ──────────────────────────────────────────────
-let likes = parseInt(localStorage.getItem(LIKES_KEY) || '0', 10);
-let liked = localStorage.getItem(LIKED_KEY) === 'true';
+let likes = 0;
+let liked = false;
+
+function initLikes() {
+  likes = parseInt(localStorage.getItem(LIKES_KEY) || '0', 10);
+  liked = localStorage.getItem(LIKED_KEY) === 'true';
+  renderLike();
+}
 
 function renderLike() {
   likeCount.textContent = likes;
@@ -235,6 +257,7 @@ function renderLike() {
 }
 
 likeBtn.addEventListener('click', () => {
+  if (!PHOTO_ID) return;
   if (liked) {
     likes = Math.max(0, likes - 1);
     liked = false;
@@ -246,8 +269,6 @@ likeBtn.addEventListener('click', () => {
   localStorage.setItem(LIKED_KEY, String(liked));
   renderLike();
 });
-
-renderLike();
 
 // ── Comments ───────────────────────────────────────────
 function loadComments() {
@@ -288,17 +309,9 @@ function renderComments() {
     .join('');
 }
 
-function escapeHtml(str) {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
 commentForm.addEventListener('submit', e => {
   e.preventDefault();
+  if (!PHOTO_ID) return;
   formError.textContent = '';
 
   const nameEl = document.getElementById('commentName');
@@ -326,4 +339,63 @@ commentForm.addEventListener('submit', e => {
   renderComments();
 });
 
-renderComments();
+// ── Boot: pick the photo from ?id= and fill the page ───
+const photoSource = document.getElementById('photoSource');
+
+function showPhoto(photo, index, photos) {
+  // Keys keep the original "photo_kyiv_2024_01" format so existing likes/comments survive
+  PHOTO_ID = `photo_${photo.id.replace(/-/g, '_')}`;
+  LIKES_KEY = `${PHOTO_ID}_likes`;
+  LIKED_KEY = `${PHOTO_ID}_liked`;
+  COMMENTS_KEY = `${PHOTO_ID}_comments`;
+
+  document.title = `${photo.title} — Stas Shokarev`;
+  document.getElementById('photoTitle').textContent = photo.title;
+  document.getElementById('photoCamera').textContent = photo.camera;
+  document.getElementById('photoFilm').textContent = photo.film;
+  document.getElementById('photoLocation').textContent = photo.location;
+
+  const description = document.getElementById('photoDescription');
+  description.textContent = photo.description || '';
+  description.hidden = !photo.description;
+
+  photoSource.srcset = photoSrcset(photo);
+  heroImg.alt = photo.alt || photo.title;
+  heroImg.width = photo.width;
+  heroImg.height = photo.height;
+  heroImg.dataset.full = photo.src; // the untouched original, for the fullscreen viewer
+  heroImg.src = photo.src;
+
+  // Wrap around at either end
+  prevPhoto = photos[(index - 1 + photos.length) % photos.length];
+  nextPhoto = photos[(index + 1) % photos.length];
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('photoCount').textContent = `${pad(index + 1)} / ${pad(photos.length)}`;
+  document.getElementById('prevPhoto').href = photoUrl(prevPhoto);
+  document.getElementById('nextPhoto').href = photoUrl(nextPhoto);
+  document.querySelector('.photo-nav').hidden = photos.length < 2;
+
+  initLikes();
+  renderComments();
+}
+
+function showMissing() {
+  document.body.classList.add('is-missing');
+  document.title = 'Photo not found — Stas Shokarev';
+  document.getElementById('photoTitle').textContent = 'Photo not found';
+  const description = document.getElementById('photoDescription');
+  description.innerHTML = 'It may have been removed. <a href="gallery.html">Browse the gallery →</a>';
+  description.hidden = false;
+  document.querySelector('.photo-nav').hidden = true;
+}
+
+loadPhotos()
+  .then(photos => {
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const index = id ? photos.findIndex(p => p.id === id) : 0;
+    if (index < 0 || !photos[index]) return showMissing();
+    showPhoto(photos[index], index, photos);
+    if (params.get('view') === 'full') openLightbox();
+  })
+  .catch(showMissing);

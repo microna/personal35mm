@@ -1,0 +1,12 @@
+# The photo CMS (node cms.js + /admin) only runs locally — keep it off the live site.
+[[redirects]]
+  from = "/admin/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/cms.js"
+  to = "/404"
+  status = 404
+  force = true

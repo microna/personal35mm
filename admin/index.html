@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="admin.css" />
+    <title>Photo CMS — Stas Shokarev</title>
+  </head>
+  <body>
+    <header class="admin-header">
+      <span class="admin-logo">S · S <em>Photo CMS</em></span>
+      <a href="/gallery.html" target="_blank" rel="noopener">View gallery ↗</a>
+    </header>
+
+    <main class="admin-main">
+      <!-- Add / edit form -->
+      <section class="panel" aria-labelledby="formHeading">
+        <span class="label" id="formHeading">Add photo</span>
+
+        <form id="photoForm" class="photo-form" novalidate>
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" />
+            <img class="dropzone__preview" id="preview" alt="" hidden />
+            <span class="dropzone__text" id="dropText">
+              Drop a photo here or <u>choose a file</u><br />
+              <small>JPEG, PNG or WebP · full resolution</small>
+            </span>
+          </label>
+          <p class="file-info" id="fileInfo" hidden></p>
+
+          <div class="field">
+            <label for="title">Title <span aria-hidden="true">*</span></label>
+            <input id="title" name="title" maxlength="120" required placeholder="Kyiv, 2024" />
+          </div>
+
+          <div class="field">
+            <label for="description">Description <small>optional</small></label>
+            <textarea id="description" name="description" maxlength="400" rows="2"
+              placeholder="One short line about the frame"></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="camera">Camera</label>
+              <input id="camera" name="camera" maxlength="80" />
+            </div>
+            <div class="field">
+              <label for="film">Film</label>
+              <input id="film" name="film" maxlength="80" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="location">Location</label>
+              <input id="location" name="location" maxlength="80" />
+            </div>
+            <div class="field">
+              <label for="layout">Gallery tile</label>
+              <select id="layout" name="layout">
+                <option value="auto">Auto (from shape)</option>
+                <option value="normal">Normal</option>
+                <option value="tall">Tall</option>
+                <option value="wide">Wide</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="alt">Alt text <small>what's in the photo, for screen readers</small></label>
+            <textarea id="alt" name="alt" maxlength="300" rows="2"
+              placeholder="e.g. Tram crossing a snowy bridge at dusk, Podil"></textarea>
+          </div>
+
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+
+          <div class="actions">
+            <button type="submit" class="btn btn--filled" id="saveBtn">Save photo</button>
+            <button type="button" class="btn" id="cancelEdit" hidden>Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Photo list -->
+      <section class="panel" aria-labelledby="listHeading">
+        <div class="list-head">
+          <span class="label" id="listHeading">Photos</span>
+          <span class="label label--muted" id="count"></span>
+        </div>
+        <ol class="photo-list" id="photoList"></ol>
+
+        <div class="publish">
+          <span class="label">Publish to Netlify</span>
+          <p>Changes are saved to <code>photos.json</code> and <code>photos/</code> on this Mac. To put them live:</p>
+          <pre id="publishCmd">git add photos photos.json && git commit -m "Update photos" && git push</pre>
+          <button type="button" class="btn btn--small" id="copyCmd">Copy command</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="/photos-data.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>

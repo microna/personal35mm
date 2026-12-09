@@ -1,0 +1,72 @@
+[
+  {
+    "id": "gargoyles-podil",
+    "title": "Gargoyles, Podil",
+    "description": "Late afternoon light on the old facade.",
+    "camera": "Kyiv 2a + Jupiter 8",
+    "film": "Kodak Gold 200",
+    "location": "Podil, Kyiv",
+    "alt": "Two stone gargoyles with bat wings holding up a terracotta balcony",
+    "layout": "auto",
+    "src": "photos/gargoyles-podil.jpg",
+    "width": 3130,
+    "height": 2075,
+    "sizes": [
+      {
+        "w": 800,
+        "src": "photos/gargoyles-podil-800.webp"
+      },
+      {
+        "w": 1600,
+        "src": "photos/gargoyles-podil-1600.webp"
+      },
+      {
+        "w": 2400,
+        "src": "photos/gargoyles-podil-2400.webp"
+      }
+    ],
+    "added": "2026-10-17"
+  },
+  {
+    "id": "kyiv-2023-02",
+    "title": "Kyiv, 2023",
+    "description": "",
+    "camera": "Kyiv 2a + Jupiter 8",
+    "film": "Kodak Gold 200",
+    "location": "Kyiv, Ukraine",
+    "alt": "Kyiv, 2023",
+    "layout": "normal",
+    "src": "1.jpg",
+    "width": 959,
+    "height": 960,
+    "sizes": []
+  },
+  {
+    "id": "kyiv-2024-04",
+    "title": "Kyiv, 2024",
+    "description": "",
+    "camera": "Kyiv 2a + Jupiter 8",
+    "film": "Kodak Gold 200",
+    "location": "Kyiv, Ukraine",
+    "alt": "Stone gargoyles with bat wings holding up a terracotta balcony on a Kyiv building",
+    "layout": "normal",
+    "src": "image-placeholder.jpg",
+    "width": 3130,
+    "height": 2075,
+    "sizes": []
+  },
+  {
+    "id": "kyiv-2024-06",
+    "title": "Kyiv, 2024",
+    "description": "",
+    "camera": "Kyiv 2a + Jupiter 8",
+    "film": "Kodak Gold 200",
+    "location": "Kyiv, Ukraine",
+    "alt": "Kyiv, 2024",
+    "layout": "normal",
+    "src": "1.jpg",
+    "width": 959,
+    "height": 960,
+    "sizes": []
+  }
+]
