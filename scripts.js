@@ -5,12 +5,21 @@ document.querySelectorAll("[data-current-year]").forEach((el) => {
 window.addEventListener("load", function () {
   gsap.registerPlugin(ScrollTrigger);
 
-  window.scrollTo(0, 0);
-
   const pageContainer = document.querySelector(".container");
+
+  // Smooth (Locomotive) scrolling only on desktop with a mouse. Phones and tablets
+  // keep native scrolling: Locomotive falls back to native there anyway, and
+  // proxying ScrollTrigger through it made the page jump on every refresh.
+  const useSmooth =
+    window.innerWidth >= 1024 && !window.matchMedia("(pointer: coarse)").matches;
+  const scrollerTarget = useSmooth ? "[data-scroll-container]" : window;
+  let scroller = null;
+
+  if (useSmooth) {
+  window.scrollTo(0, 0);
   pageContainer.setAttribute("data-scroll-container", "");
 
-  const scroller = new LocomotiveScroll({
+  scroller = new LocomotiveScroll({
     el: pageContainer,
     smooth: true,
     getDirection: true
@@ -38,6 +47,7 @@ window.addEventListener("load", function () {
     },
     pinType: pageContainer.style.transform ? "transform" : "fixed"
   });
+  }
 
   // Pinning and horizontal scrolling — desktop only
   if (window.innerWidth >= 768) {
@@ -48,7 +58,7 @@ window.addEventListener("load", function () {
       const horizontalScrollLength = pinWrapWidth - window.innerWidth;
       gsap.to(pinWrap, {
         scrollTrigger: {
-          scroller: "[data-scroll-container]",
+          scroller: scrollerTarget,
           scrub: true,
           trigger: horizontalSection,
           pin: true,
@@ -70,7 +80,7 @@ window.addEventListener("load", function () {
 
     ScrollTrigger.create({
       trigger: colorSection,
-      scroller: "[data-scroll-container]",
+      scroller: scrollerTarget,
       start: "top 50%",
       onEnter: () =>
         gsap.to("body", {
@@ -87,7 +97,7 @@ window.addEventListener("load", function () {
     });
   });
 
-  ScrollTrigger.addEventListener("refresh", () => scroller.update());
+  if (scroller) ScrollTrigger.addEventListener("refresh", () => scroller.update());
   ScrollTrigger.refresh();
 
   // Heading sizes depend on the web font; re-measure pin lengths once it's in
@@ -96,16 +106,23 @@ window.addEventListener("load", function () {
   // Refresh Locomotive + GSAP on resize; reload on breakpoint cross so
   // horizontal-scroll initialisation stays correct.
   let prevMobile = window.innerWidth < 768;
+  let prevWidth = window.innerWidth;
   let resizeTimer;
+  // Mobile browsers fire resize whenever the address bar shows/hides while
+  // scrolling; only a width change (rotation, window resize) needs a re-layout.
+  ScrollTrigger.config({ ignoreMobileResize: true });
   window.addEventListener("resize", () => {
+    if (window.innerWidth === prevWidth) return;
+    prevWidth = window.innerWidth;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       const isMobile = window.innerWidth < 768;
-      if (isMobile !== prevMobile) {
+      const nowSmooth = window.innerWidth >= 1024 && !window.matchMedia("(pointer: coarse)").matches;
+      if (isMobile !== prevMobile || nowSmooth !== useSmooth) {
         location.reload();
         return;
       }
-      scroller.update();
+      if (scroller) scroller.update();
       ScrollTrigger.refresh();
     }, 250);
   });

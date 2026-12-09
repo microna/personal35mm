@@ -30,12 +30,32 @@ let fitRadius;
 //Set which object to render
 let objToRender = "camera_kiev-4am__helios";
 
+// Phones and tablets get 1K textures (≈0.8 MB, light on GPU memory);
+// desktops get 2K. The original 4K PNGs (33 MB) crashed mobile WebGL.
+const isTouch = window.matchMedia("(pointer: coarse)").matches;
+const isSmall = isTouch || window.innerWidth < 768;
+const sceneFile = isSmall ? "scene-1k.gltf" : "scene-2k.gltf";
+
 //Instantiate a loader for the .gltf file
 const loader = new GLTFLoader();
 
+// Only download the model when its section is about to scroll into view
+const containerEl = document.getElementById("container3D");
+let loadStarted = false;
+new IntersectionObserver(
+  (entries, obs) => {
+    if (loadStarted || !entries.some((e) => e.isIntersecting)) return;
+    loadStarted = true;
+    obs.disconnect();
+    loadModel();
+  },
+  { rootMargin: "800px 0px" }
+).observe(containerEl);
+
 //Load the file
+function loadModel() {
 loader.load(
-  `./model/${objToRender}/scene.gltf`,
+  `./model/${objToRender}/${sceneFile}`,
   function (gltf) {
     //If the file is loaded, add it to the scene
     object = gltf.scene;
@@ -75,23 +95,21 @@ loader.load(
     console.error(error);
   }
 );
+}
 
 //Instantiate a new renderer and set its size
 const renderer = new THREE.WebGLRenderer({
   alpha: true,
-  antialias: true, // Enable anti-aliasing for smoother edges
-  precision: "highp", // Use high precision for better rendering
-  powerPreference: "high-performance", // Request high performance mode
+  antialias: !isSmall, // MSAA is costly on phone GPUs at high pixel ratios
+  powerPreference: isSmall ? "default" : "high-performance",
 });
 
-// Set pixel ratio for sharper rendering
-renderer.setPixelRatio(window.devicePixelRatio);
+// Cap pixel ratio: phones report 3, which renders 9× the pixels for no visible gain
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isSmall ? 1.5 : 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 
 // Enable physically correct lighting and shadows
 renderer.physicallyCorrectLights = true;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.35;
 renderer.outputEncoding = THREE.sRGBEncoding;
@@ -105,12 +123,19 @@ pmrem.dispose();
 //Add the renderer to the DOM
 document.getElementById("container3D").appendChild(renderer.domElement);
 
+let lastW = 0, lastH = 0;
+
 // Function to handle responsive adjustments
 function handleResize() {
   // Get the current dimensions of the container
   const container = document.getElementById("container3D");
   const width = container.clientWidth;
   const height = container.clientHeight;
+  if (!width || !height) return;
+  // Skip no-op resizes (mobile address bar show/hide fires resize constantly)
+  if (width === lastW && height === lastH) return;
+  lastW = width;
+  lastH = height;
 
   // Update camera aspect ratio
   camera.aspect = width / height;
@@ -138,16 +163,6 @@ handleResize();
 // Key light — soft daylight from upper-right, casts shadows
 const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.6);
 keyLight.position.set(4, 6, 4);
-keyLight.castShadow = true;
-keyLight.shadow.bias = -0.001;
-keyLight.shadow.mapSize.width = 2048;
-keyLight.shadow.mapSize.height = 2048;
-keyLight.shadow.camera.near = 0.1;
-keyLight.shadow.camera.far = 50;
-keyLight.shadow.camera.left = -5;
-keyLight.shadow.camera.right = 5;
-keyLight.shadow.camera.top = 5;
-keyLight.shadow.camera.bottom = -5;
 scene.add(keyLight);
 
 // Fill light — neutral, from the left, lifts the shadow side
@@ -174,9 +189,23 @@ controls.enablePan = true; // Allow panning
 controls.autoRotate = true; // Enable auto-rotation
 controls.autoRotateSpeed = 1.0; // Set a slow rotation speed (default is 2.0)
 
+// On touch screens, dragging the model would trap the finger and stop the page
+// from scrolling (the model fills half the screen). Keep it auto-rotating only.
+if (isTouch) {
+  controls.enabled = false;
+  renderer.domElement.style.touchAction = "auto";
+}
+
+// Don't render while the section is off screen — saves battery and keeps scrolling smooth
+let inView = false;
+new IntersectionObserver((entries) => {
+  inView = entries.some((e) => e.isIntersecting);
+}).observe(containerEl);
+
 //Render the scene
 function animate() {
   requestAnimationFrame(animate);
+  if (!inView || !object) return;
   //Here we could add some code to update the scene, adding some automatic movement
 
   //Make the eye move
